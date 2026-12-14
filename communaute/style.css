@@ -534,6 +534,8 @@ html, body {
 /*-------- Utility -------*/
 /*------------------------*/
 .hidden { display: none !important; }
+.input-trigger { cursor: pointer; }
+.input-trigger-fort { font-weight: bold; }
 
 /*------------------------*/
 /*--- Chargement & Erreur -*/
