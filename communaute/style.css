@@ -195,7 +195,6 @@ html, body {
     padding: 10px 0;
     font-size: 1.1rem;
     color: var(--text-main);
-    outline: none;
     width: 100%;
 }
 
@@ -406,7 +405,6 @@ html, body {
 
 .route-input-group input {
     border: none;
-    outline: none;
     font-size: 1.1rem;
     width: 100%;
     background: transparent;
@@ -649,4 +647,13 @@ html, body {
     font-size: 0.95rem;
     z-index: 3000;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+/*------------------------*/
+/*----- Accessibilité ----*/
+/*------------------------*/
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid #1565c0;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px #fff;
 }
