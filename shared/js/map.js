@@ -24,11 +24,11 @@ export function createMapInstance(opts, bounds, coords) {
     const map = L.map('map', {
         ...opts,
         maxBounds: bounds,
-        //minZoom: 16.15,
+        minZoom: 16.25,
         maxBoundsViscosity: 1.0,
         bounceAtZoomLimits: false,
         inertia: false
-    }).setView(coords, 16.25);
+    }).setView(coords, 17);
 
     // Fond de carte OSM
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
