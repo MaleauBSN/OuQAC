@@ -24,14 +24,14 @@ le rendu du formulaire est fait par
 - **Pas de compte Google côté participant** : l'équipe garde la main
   sur ses propres données, sans passer par un formulaire tiers.
 
-## Récepteur auto-hébergé
+## Récepteur des réponses
 
 | Paramètre | Valeur |
 |---|---|
-| URL | `https://testouqac.malobesson.fr/api/reponse` (même origine que le site) |
+| URL | `/api/reponse`, sur la même origine que le site de test |
 | Programme | [`collecte/serveur.mjs`](../../collecte/serveur.mjs), Node 22 sans dépendance |
-| Où il tourne | VPS de Malo (OVH, Strasbourg, France), conteneur Docker `testouqac-collecte` sur le réseau de Caddy |
-| Stockage | `~/testouqac-collecte/data/reponses.jsonl` sur le VPS, un objet JSON par ligne |
+| Où il tourne | Sur le serveur qui héberge le site de test (hors dépôt) |
+| Stockage | `data/reponses.jsonl` dans le dossier du service, un objet JSON par ligne |
 | Format envoyé | JSON applicatif (`Content-Type: application/json`) |
 
 La constante `COLLECT_ENDPOINT` est en haut de
@@ -40,18 +40,17 @@ La constante `COLLECT_ENDPOINT` est en haut de
 **Protections** : taille maximale 200 Ko, champs bornés, une session n'est enregistrée
 qu'une fois (un renvoi est ignoré sans erreur), 20 requêtes par minute et par adresse.
 **Données personnelles** : l'adresse IP ne sert qu'à limiter le débit, en mémoire ; elle n'est
-écrite ni dans le fichier ni dans les journaux (Caddy ne journalise pas les requêtes de ce site).
+écrite ni dans le fichier ni dans les journaux.
 
 ### Tableau de bord en direct
 
-Adresse : `https://testouqac.malobesson.fr/api/tableau` (identifiant libre, mot de passe demandé
+Adresse : `/api/tableau` sur le site de test (identifiant libre, mot de passe demandé
 par le navigateur). Il se rafraîchit seul toutes les 10 s et montre : personnes **en cours**
 (avec la tâche où elles en sont), démarrés, terminés, quittés en route, SUS moyen et médian,
 résultats par tâche et par catégorie, derniers questionnaires et réponses ouvertes. Les sessions
 pilotes (`?pilote=1`) sont exclues des chiffres.
 
-- Le mot de passe est dans `~/testouqac-collecte/.dashboard-pass` sur le VPS
-  (`ssh <utilisateur>@<ip-du-vps> cat testouqac-collecte/.dashboard-pass`). Il n'est pas dans le dépôt.
+- Le mot de passe est donné au service par la variable `DASHBOARD_PASSWORD`. Il n'est pas dans le dépôt.
 - **Présence** : pendant le test, la page envoie toutes les 20 s `POST /api/presence` (identifiant de
   session + tâche en cours, rien d'autre). Une personne est « en cours » si son dernier signal date
   de moins de 60 s et si elle n'a pas encore envoyé son questionnaire. Les signaux restent en mémoire ;
@@ -62,20 +61,12 @@ pilotes (`?pilote=1`) sont exclues des chiffres.
 
 ### Exploitation
 
-Le dépôt est public : l'utilisateur et l'adresse du VPS (`<utilisateur>@<ip-du-vps>`) ne sont pas écrits ici, Malo les a dans ses notes.
+L'hébergement du site de test et du service de collecte n'est pas décrit dans le dépôt.
 
-```bash
-# Récupérer les réponses (à ranger dans docs/tests-utilisabilite/resultats/, non versionné)
-scp <utilisateur>@<ip-du-vps>:testouqac-collecte/data/reponses.jsonl docs/tests-utilisabilite/resultats/
-# Vérifier que le service tourne
-curl https://testouqac.malobesson.fr/api/sante
-# Nombre de réponses reçues
-ssh <utilisateur>@<ip-du-vps> 'wc -l testouqac-collecte/data/reponses.jsonl'
-# Mettre à jour le programme après une modification de collecte/serveur.mjs
-scp collecte/serveur.mjs <utilisateur>@<ip-du-vps>:testouqac-collecte/ && ssh <utilisateur>@<ip-du-vps> 'docker restart testouqac-collecte'
-```
+- Récupérer les réponses : copier `data/reponses.jsonl` depuis le serveur dans `docs/tests-utilisabilite/resultats/` (non versionné).
+- Vérifier que le service tourne : `GET /api/sante` sur le site de test.
 
-**Suppression** : à la fin du cours, supprimer `reponses.jsonl` sur le VPS et les copies locales.
+**Suppression** : à la fin du cours, supprimer `reponses.jsonl` sur le serveur et les copies locales.
 Pour une demande d'effacement d'une personne, supprimer la ligne dont `sessionId` correspond
 à l'identifiant qu'elle donne.
 

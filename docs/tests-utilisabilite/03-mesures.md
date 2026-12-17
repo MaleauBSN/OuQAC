@@ -141,7 +141,7 @@ l'endpoint).
 - Tout est envoyé en une seule soumission par participant vers le récepteur de l'équipe
   (voir [10-formulaire-sus.md](10-formulaire-sus.md)) : mesures auto du
   parcours, SUS et réponses ouvertes dans le même enregistrement.
-- Fichier `reponses.jsonl` copié depuis le VPS à l'analyse, classé
+- Fichier `reponses.jsonl` copié depuis le serveur de collecte à l'analyse, classé
   dans `docs/tests-utilisabilite/resultats/` (non versionné).
 - Fallback : si l'envoi échoue, le participant télécharge un
   JSON et nous l'envoie par Discord ou courriel.

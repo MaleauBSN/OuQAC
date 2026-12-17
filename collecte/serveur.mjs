@@ -20,7 +20,7 @@
  * n'est ni écrite dans le fichier ni journalisée. Aucune dépendance npm (Node 20+).
  *
  * Variables : PORT (8080), DATA_DIR (./data), TRUST_PROXY (1 : lire X-Forwarded-For
- * envoyé par Caddy), MAX_PER_MINUTE (60 par adresse), DASHBOARD_PASSWORD.
+ * envoyé par le serveur web), MAX_PER_MINUTE (60 par adresse), DASHBOARD_PASSWORD.
  **/
 import { createServer } from 'node:http';
 import { appendFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';

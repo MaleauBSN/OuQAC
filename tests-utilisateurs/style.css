@@ -86,7 +86,6 @@ body.tu-page {
     margin-top: 10px;
 }
 
-.tu-free-note a { color: var(--tu-primary); font-weight: 600; }
 
 .tu-note {
     color: var(--tu-muted);
@@ -639,7 +638,6 @@ details.tu-card summary {
 .tu-data-short { margin: 10px 0 4px; font-size: 0.95rem; }
 .tu-details summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--tu-primary); }
 .tu-details ul { margin: 0 0 8px; font-size: 0.92rem; }
-.tu-free-note { margin-top: 20px; text-align: center; }
 
 /* Téléphone : l'accueil tient pour que le bouton de départ soit visible sans défiler (360 x 640) */
 @media (max-width: 480px) {

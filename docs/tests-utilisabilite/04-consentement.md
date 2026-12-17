@@ -33,8 +33,8 @@ première tâche. Il est également lu à voix haute lors d'un test en présence
 > **Ce qui en est fait.** Les données servent au rapport du cours, interne
 > à l'équipe et à l'enseignant. Elles ne sont pas publiées sur Internet.
 >
-> **Où sont les données.** Sur un serveur de l'équipe situé en France
-> (hébergeur OVH, Strasbourg), sans service tiers : seulement les données
+> **Où sont les données.** Sur un serveur de l'équipe situé en France,
+> sans service tiers : seulement les données
 > utiles au test, aucune donnée directement identifiante. Elles sont
 > supprimées à la fin du cours.
 >

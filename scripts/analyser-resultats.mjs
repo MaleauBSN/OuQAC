@@ -5,7 +5,7 @@
  * RÔLE : Transforme l'fichier de réponses du test d'utilisabilité en rapport Markdown
  * ====================================================================
  * Usage : npm run analyse -- chemin/reponses.jsonl [sortie.md]
- *   - fichier JSONL copié depuis le VPS (voir docs/tests-utilisabilite/10-formulaire-sus.md), ou CSV / JSON ;
+ *   - fichier JSONL copié depuis le serveur de collecte (voir docs/tests-utilisabilite/10-formulaire-sus.md), ou CSV / JSON ;
  *   - sans second argument, le rapport s'affiche dans le terminal ;
  *   - à ranger dans docs/tests-utilisabilite/resultats/ (non versionné).
  * Écarte les pilotes (?pilote=1) et les doublons. Aucun paquet npm ajouté.
