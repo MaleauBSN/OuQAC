@@ -31,12 +31,13 @@ import { bindViewport } from './viewport.js';
 import { groupSteps } from './stepGrouper.js';
 import { getConfirmedNodeIndex, getStepRange } from './progress.js';
 import { getMapTapAction, describeLostState, applyNewOrigin, shouldAutoResume, shouldResumeOverLink, getPersistedScreen, getPopAction } from './flow.js';
-import { getSuggestedPlaces, searchPlaces, isSearchable, isLandmark, landmarkGroup } from '../../shared/js/places.js';
+import { getSuggestedPlaces, searchPlaces, isSearchable, isLandmark, landmarkGroup, SEARCH_FILTERS, matchesFilter, listByFilter } from '../../shared/js/places.js';
 import { getBuildings, getBuildingFloors, getFloorAvailability, buildingOfNode, buildingAtPoint, nearestBuilding, planPolygon } from '../../shared/js/buildings.js';
 import { parseDestinationParams, parseActionParam, findNodeByName } from '../../shared/js/links.js';
 import { detectEnv, installMode, bannerDue, gateDue, snoozeUntilFrom, INSTALL_STEPS } from './install.js';
 import { loadSession, saveSession, clearSession, loadRecents, saveRecents, loadPrefs, savePrefs } from './persistence.js';
 import { APP_VERSION } from '../../shared/js/version.js';
+import { mountRoomLabels, refreshRoomLabels } from './roomLabels.js';
 import { buildReport, rankNearest, pathLengthMeters, estimateSeconds, formatDuration, addRecent, filterRecents, isOnCampus } from './extras.js';
 
 const LEVEL_BY_SCREEN = { home: 'peek', place: 'peek', origin: 'full', preview: 'full', guide: 'peek', lost: 'mid', arrived: 'peek' };
@@ -63,7 +64,22 @@ document.addEventListener('DOMContentLoaded', () => {
     // Préférences d'aide et d'affichage, gardées sur l'appareil seulement
     const prefs = loadPrefs();
     Layer.mountLayers();
+    // Numéros de salle sur le plan : les toucher revient à toucher la salle (voir tapNode)
+    // Seulement là où toucher une salle a un effet (accueil, fiche, choix du départ)
+    mountRoomLabels({
+        select: node => tapNode(node),
+        show: () => getMapTapAction(state.screen) !== 'ignore',
+        exclude: () => [state.targetNode, state.startNode]
+    });
     loadAndBoot();
+
+    // Lien d'évitement : à l'accueil on va au champ de recherche, ailleurs au titre de la fiche ouverte.
+    // Pas de navigation vers l'ancre : un changement d'adresse déclencherait l'historique de l'appli (popstate).
+    document.getElementById('skip-to-search').addEventListener('click', event => {
+        event.preventDefault();
+        if (state.screen === 'home') document.getElementById('search-input').focus();
+        else UI.focusScreenTitle(state.screen);
+    });
 
     // ----------------------------------------------------------------
     // CADRAGE (toujours après la hauteur définitive de la fiche)
@@ -613,6 +629,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (state.screen === 'arrived') Layer.clearSelection();
             else Layer.drawSelection({ target: state.targetNode, origin: ['origin', 'preview'].includes(state.screen) ? state.startNode : null, floor });
         }
+        refreshRoomLabels();
     }
 
     function blurActive() {
@@ -669,9 +686,37 @@ document.addEventListener('DOMContentLoaded', () => {
         return out;
     }
 
+    // Filtre par type choisi sous la recherche ('tout', 'salles', 'services', 'toilettes', 'acces')
+    let searchFilter = 'tout';
+    const filtersBox = document.getElementById('search-filters');
+    SEARCH_FILTERS.forEach(filter => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'filter-chip';
+        chip.dataset.filter = filter.id;
+        chip.textContent = filter.label;
+        chip.setAttribute('aria-pressed', String(filter.id === searchFilter));
+        chip.addEventListener('click', () => {
+            // Retoucher le filtre actif revient à « Tout »
+            searchFilter = searchFilter === filter.id ? 'tout' : filter.id;
+            filtersBox.querySelectorAll('.filter-chip').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.filter === searchFilter)));
+            renderHomeResults(searchInput.value);
+            resultsScroll.scrollTop = 0;
+        });
+        filtersBox.appendChild(chip);
+    });
+
     function renderHomeResults(query) {
         const q = (query || '').trim();
         searchClear.hidden = q === '';
+        if (q === '' && searchFilter !== 'tout') {
+            // Un filtre sans texte : tous les lieux de cette famille (ex. toutes les toilettes)
+            const listed = listByFilter(nodesData(), searchFilter);
+            const label = SEARCH_FILTERS.find(f => f.id === searchFilter).label.toLowerCase();
+            UI.renderResults(resultsBox, listed, { emptyHint: `Aucun lieu de type « ${label} » dans le plan pour l'instant.`, onPick: pickFromSearch });
+            showSearchPins(listed);
+            return;
+        }
         if (q === '') {
             // Champ vide ou vidé : on retrouve toujours les lieux courants
             hideSearchPins();
@@ -686,8 +731,11 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             return;
         }
-        const matches = searchPlaces(nodesData(), q, isSearchable);
-        UI.renderResults(resultsBox, matches, { emptyHint: 'Essaie un autre mot, un numéro de salle ou un mot-clé.', onPick: pickFromSearch });
+        const matches = searchPlaces(nodesData(), q, node => matchesFilter(node, searchFilter));
+        const hint = searchFilter === 'tout'
+            ? 'Essaie un autre mot, un numéro de salle ou un mot-clé.'
+            : 'Essaie un autre mot, ou le filtre « Tout ».';
+        UI.renderResults(resultsBox, matches, { emptyHint: hint, onPick: pickFromSearch });
         showSearchPins(matches);
     }
 
@@ -761,12 +809,23 @@ document.addEventListener('DOMContentLoaded', () => {
         if (action === 'ignore') return; // guidage, aperçu, arrivée : un toucher accidentel ne change rien
         const node = nodeNear(event.latlng, state.currentFloor, action === 'choose-origin' ? isOriginCandidate : isSearchable);
         if (node) {
-            if (action === 'open-place') openPlace(node);
-            else chooseOrigin(node);
+            tapNode(node);
             return;
         }
         if (state.screen === 'home' || state.screen === 'place') sheet.collapseAtMost('peek');
     });
+
+    // Une salle touchée (sur le plan ou par son numéro) : fiche du lieu, ou départ pendant le choix du départ
+    function tapNode(node) {
+        const action = getMapTapAction(state.screen);
+        if (action === 'open-place') {
+            blurActive();
+            UI.toggleMenu(null, false);
+            openPlace(node);
+        } else if (action === 'choose-origin' && isOriginCandidate(node.userData)) {
+            chooseOrigin(node);
+        }
+    }
 
     map.on('moveend', () => {
         if (!contextNode()) syncBuilding();

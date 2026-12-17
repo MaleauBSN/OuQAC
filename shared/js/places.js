@@ -18,7 +18,7 @@
  * - getCommonPlaces(nodes) : Les nœuds marqués featured, triés par nom.
  * - matchesSearch(node, query) : La requête est-elle dans le nom ou un mot-clé ?
  * - isSearchable(node) : Le nœud peut-il être proposé par la recherche ?
- * (salles, toilettes et lieux courants ; pas les couloirs ni les escaliers)
+ * (salles, toilettes, ascenseurs, escaliers, sorties et lieux courants ; pas les couloirs)
  * - parseKeywords(text) & formatKeywords(keywords) : Conversion entre le champ
  * texte de l'admin ("manger, café") et le tableau stocké dans graph.json.
  * - getPlaceFields(data) : Ne garde que les champs de lieu utiles, pour que
@@ -66,6 +66,26 @@ export function normalizeCode(text) {
     return normalizeText(text).replace(/[^a-z0-9]/g, '');
 }
 
+// Mots que l'on tape pour trouver un type de lieu, même si son nom ne les contient pas
+// ("toilettes" pour un nœud wc, "élévateur" pour un ascenseur, "porte" pour une sortie).
+const TYPE_KEYWORDS = {
+    wc: ['toilettes', 'wc'],
+    ascenseur: ['ascenseur', 'élévateur'],
+    escalier: ['escalier', 'escaliers', 'marches']
+};
+const GROUP_KEYWORDS = {
+    entrees: ['sortie', 'entrée', 'porte', 'dehors'],
+    passerelles: ['passerelle']
+};
+
+// Mots-clés d'un nœud : ceux saisis dans l'admin, plus ceux implicites de son type de lieu
+export function searchKeywords(node) {
+    if (!node) return [];
+    const own = Array.isArray(node.keywords) ? node.keywords : [];
+    const group = landmarkGroup(node);
+    return [...own, ...(TYPE_KEYWORDS[node.type] || []), ...((group && GROUP_KEYWORDS[group]) || [])];
+}
+
 // Vrai si la requête apparaît dans le nom ou dans un des mots-clés du nœud.
 // Deux passes : texte normalisé (accents, espaces) et code compact (sans espaces
 // ni tirets), pour que "v2 1450", "V2-1450" et "v21450" retrouvent tous "V2-1450".
@@ -77,7 +97,7 @@ export function matchesSearch(node, query) {
     const qCode = normalizeCode(query);
     if (qCode !== '' && normalizeCode(node.name).includes(qCode)) return true;
 
-    return Array.isArray(node.keywords) && node.keywords.some(keyword => {
+    return searchKeywords(node).some(keyword => {
         const nk = normalizeText(keyword);
         if (nk.includes(q)) return true;
         return qCode !== '' && normalizeCode(keyword).includes(qCode);
@@ -127,7 +147,7 @@ function wordsClose(typed, word) {
 export function matchesFuzzy(node, query) {
     const typed = normalizeText(query).split(/[^a-z0-9]+/).filter(Boolean);
     if (typed.length === 0 || !node) return false;
-    const words = [node.name, ...(Array.isArray(node.keywords) ? node.keywords : [])]
+    const words = [node.name, ...searchKeywords(node)]
         .flatMap(text => normalizeText(text).split(/[^a-z0-9]+/))
         .filter(Boolean);
     return typed.every(t => words.some(w => wordsClose(t, w)));
@@ -143,12 +163,51 @@ export function searchPlaces(nodes, query, accept = () => true, limit = 50) {
 }
 
 // Types de nœuds que l'on peut chercher comme destination
-const SEARCHABLE_TYPES = ['salle', 'wc'];
+const SEARCHABLE_TYPES = ['salle', 'wc', 'ascenseur', 'escalier'];
 
-// Vrai pour une destination possible : salle, toilettes, ou tout nœud marqué lieu courant
+// Vrai pour une destination possible : salle, toilettes, ascenseur, escalier, sortie ou passerelle
+// nommée, ou tout nœud marqué lieu courant. Les couloirs ordinaires restent exclus.
 export function isSearchable(node) {
     if (!node) return false;
-    return SEARCHABLE_TYPES.includes(node.type) || node.featured === true;
+    return SEARCHABLE_TYPES.includes(node.type) || node.featured === true || landmarkGroup(node) !== null;
+}
+
+// ==========================================
+// FILTRES DE RECHERCHE PAR TYPE
+// ==========================================
+// Chaque lieu cherchable appartient à une famille : salle, service (lieu courant de l'admin :
+// cafétéria, bibliothèque, secrétariat...), toilettes, ou accès (ascenseur, escalier, sortie,
+// passerelle). Un lieu courant compte comme service même si c'est une salle.
+
+export const SEARCH_FILTERS = [
+    { id: 'tout', label: 'Tout' },
+    { id: 'salles', label: 'Salles' },
+    { id: 'services', label: 'Services' },
+    { id: 'toilettes', label: 'Toilettes' },
+    { id: 'acces', label: 'Accès' }
+];
+
+// Famille d'un lieu ('salles', 'services', 'toilettes', 'acces'), ou null s'il n'est pas cherchable
+export function placeKind(node) {
+    if (!isSearchable(node)) return null;
+    if (node.featured === true) return 'services';
+    if (node.type === 'wc') return 'toilettes';
+    if (node.type === 'salle') return 'salles';
+    return 'acces';
+}
+
+// Vrai si le lieu passe le filtre choisi ('tout' ou un filtre inconnu laisse tout passer)
+export function matchesFilter(node, filterId) {
+    if (!filterId || filterId === 'tout' || !SEARCH_FILTERS.some(f => f.id === filterId)) return isSearchable(node);
+    return placeKind(node) === filterId;
+}
+
+// Tous les lieux d'une famille, sans texte tapé : triés par nom, numéros dans l'ordre (P1-900 avant P1-1000)
+export function listByFilter(nodes, filterId, limit = 50) {
+    return (Array.isArray(nodes) ? nodes : [])
+        .filter(node => node && typeof node.name === 'string' && node.name.trim() !== '' && matchesFilter(node, filterId))
+        .sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base', numeric: true }))
+        .slice(0, limit);
 }
 
 // ==========================================

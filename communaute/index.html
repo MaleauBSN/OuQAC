@@ -22,6 +22,8 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- Lien d'évitement (clavier) : sans lui, Tab passe d'abord par la carte et ses contrôles -->
+    <a class="skip-link" id="skip-to-search" href="#search-input">Aller à la recherche</a>
     <div id="app">
         <!-- Carte plein écran -->
         <div id="map" aria-label="Plan du campus"></div>
@@ -204,6 +206,8 @@
                                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                             </button>
                         </label>
+                        <!-- Filtres par type : boutons construits par main.js à partir de SEARCH_FILTERS (places.js) -->
+                        <div class="search-filters" id="search-filters" role="group" aria-label="Filtrer les résultats par type"></div>
                     </div>
                     <div class="screen-scroll" id="results-scroll">
                         <div class="results" id="results" role="listbox" aria-label="Résultats"></div>
