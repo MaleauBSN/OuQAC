@@ -1,0 +1,35 @@
+# Synchro du fork MaleauBSN/OuQAC avec miel-uqac/OuQAC.
+# Ce fork sert uniquement à publier le site du projet sur GitHub Pages :
+# https://maleaubsn.github.io/OuQAC/ (source : branche projet-libre-8web101).
+# Toutes les heures, on ramène projet-libre-8web101 au niveau du dépôt de l'équipe,
+# puis on relance la publication si quelque chose a changé.
+# Lancement à la main : onglet Actions > « Synchro du fork » > Run workflow.
+# Limite connue : si l'équipe modifie un fichier de .github/workflows/, le jeton
+# GITHUB_TOKEN n'a pas le droit de le pousser ; il faut alors cliquer « Sync fork » sur GitHub.
+name: Synchro du fork
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  synchro:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Synchroniser projet-libre-8web101 et republier si besoin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          resultat=$(gh api -X POST "repos/$REPO/merge-upstream" -f branch=projet-libre-8web101)
+          echo "$resultat"
+          if [ "$(echo "$resultat" | jq -r .merge_type)" = "none" ]; then
+            echo "Déjà à jour, rien à publier."
+            exit 0
+          fi
+          gh api -X POST "repos/$REPO/pages/builds"
