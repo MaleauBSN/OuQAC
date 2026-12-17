@@ -1149,9 +1149,13 @@ html[data-compact] .sheet { --sheet-max: calc(var(--vvh) - var(--safe-top) - 0.2
 
 /* ==========================================================================
    Grand écran et paysage bas : panneau latéral pleine hauteur
+   ==========================================================================
+   « Paysage bas » exige aussi 560 px de large : sur un téléphone tenu en portrait, le clavier réduit la hauteur
+   sous la largeur ; sans cette borne, le navigateur y voyait un paysage et rangeait la recherche en petit
+   panneau en haut à gauche au lieu de la laisser au-dessus du clavier.
    ========================================================================== */
 
-@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) {
+@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
     .sheet,
     .sheet.sheet-peek,
     .sheet.sheet-mid,
@@ -1207,7 +1211,7 @@ html[data-compact] .sheet { --sheet-max: calc(var(--vvh) - var(--safe-top) - 0.2
 }
 .map-fab[aria-pressed="true"] { background: var(--accent); color: #ffffff; }
 
-@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) {
+@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
     .map-fab { top: calc(var(--safe-top) + 4.35rem); }
 }
 
@@ -1237,7 +1241,7 @@ h2[tabindex="-1"]:focus { outline: none; }
    Le panneau latéral (grand écran, paysage bas) garde sa mise en page.
    ========================================================================== */
 
-@media not ((min-width: 720px) or ((orientation: landscape) and (max-height: 520px))) {
+@media not ((min-width: 720px) or ((orientation: landscape) and (max-height: 520px) and (min-width: 560px))) {
     .sheet.sheet-peek[data-screen="home"] {
         background: transparent;
         box-shadow: none;
@@ -1262,7 +1266,7 @@ h2[tabindex="-1"]:focus { outline: none; }
 .map-fab-locate { top: calc(var(--safe-top) + 7.35rem); }
 .map-fab-help { right: auto; left: calc(var(--safe-left) + 0.75rem); top: calc(var(--safe-top) + 4.35rem); }
 .map-fab:active { transform: scale(0.96); }
-@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) {
+@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
     .map-fab-locate { top: calc(var(--safe-top) + 7.35rem); }
     .map-fab-help { left: calc(var(--safe-left) + min(24rem, 46vw) + 1.5rem); top: calc(var(--safe-top) + 4.35rem); }
 }
@@ -1350,7 +1354,7 @@ html[data-theme="dark"][data-contrast="more"] { --ink: #ffffff; --ink-2: #ffffff
     top: calc(var(--safe-top) + 5.35rem);
     bottom: auto;
 }
-@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) {
+@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
     .toast-container { top: calc(var(--safe-top) + 5.35rem); bottom: auto; }
 }
 
@@ -1408,7 +1412,7 @@ html[data-compact] .sheet.sheet-mid { height: var(--sheet-max); }
 
 /* Panneau latéral (PC, paysage bas) : fiche d'un lieu, guidage, "perdu" et arrivée s'ajustent à leur
    contenu au lieu de remplir toute la hauteur (ou de garder la hauteur fixe du téléphone, qui rognait l'arrivée) */
-@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) {
+@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
     .sheet:is(.sheet-peek, .sheet-mid, .sheet-full):is([data-screen="place"], [data-screen="guide"], [data-screen="lost"], [data-screen="arrived"]) {
         bottom: auto;
         height: auto;
@@ -1419,7 +1423,7 @@ html[data-compact] .sheet.sheet-mid { height: var(--sheet-max); }
 }
 
 /* Panneau latéral : marge basse et padding interne plus généreux (Safari PC, barres d'outils, zoom de page) */
-@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) {
+@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
     .sheet,
     .sheet.sheet-peek,
     .sheet.sheet-mid,
@@ -1431,7 +1435,7 @@ html[data-compact] .sheet.sheet-mid { height: var(--sheet-max); }
 }
 
 /* Marge haute aussi (le panneau touchait le haut de la fenêtre) */
-@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) {
+@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
     .sheet,
     .sheet.sheet-peek,
     .sheet.sheet-mid,
@@ -1443,7 +1447,7 @@ html[data-compact] .sheet.sheet-mid { height: var(--sheet-max); }
 
 /* Panneau PC : le haut de tous les écrans (titre "D'où pars-tu ?", barre de recherche et son anneau de focus)
    ne doit plus être rogné par le bord arrondi du panneau */
-@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) {
+@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
     .sheet .screen { padding-top: 0.9rem; }
     .sheet:is(.sheet-peek, .sheet-mid, .sheet-full):is([data-screen="place"], [data-screen="guide"], [data-screen="lost"], [data-screen="arrived"]) { padding-top: 0; }
 }
@@ -1725,7 +1729,7 @@ html[data-compact] .seg-btn i { display: none; }
 
 /* Ordinateur : au repos, le panneau d'accueil se limite au champ de recherche (la carte garde la place) ; il se
    déploie quand on clique dans le champ, ou dès qu'il contient une saisie donc des résultats */
-@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) {
+@media (min-width: 720px), (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
     .sheet[data-screen="home"]:not(:focus-within):has(#search-input:placeholder-shown) { bottom: auto; }
     .sheet[data-screen="home"]:not(:focus-within):has(#search-input:placeholder-shown) .screen-scroll { display: none; }
 }
@@ -1736,3 +1740,44 @@ html[data-compact] .seg-btn i { display: none; }
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
     html:not([data-text="large"]):not([data-text="xlarge"]) { font-size: 87.5%; }
 }
+
+/* Arrivée : la fiche est assez haute pour montrer la pastille verte, le nom de la salle et les boutons
+   (avec « Continuer vers... » en plus quand il y a un arrêt suivant) ; avant, la pastille était coupée */
+.sheet[data-screen="arrived"].sheet-peek { height: min(17.5rem, var(--sheet-max)); }
+.sheet[data-screen="arrived"].sheet-peek:has(#btn-continue:not([hidden])) { height: min(22rem, var(--sheet-max)); }
+.screen-arrived .screen-scroll { gap: 0.35rem; }
+
+/* Points du trajet (départ, destination, arrêt) : lignes entières à toucher, avec une flèche qui l'indique */
+button.route-point {
+    width: 100%;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0 0.25rem;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+button.route-point[hidden] { display: none; }
+button.route-point > span:not(.route-then) { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+button.route-point .route-go { width: auto; margin-left: auto; color: var(--ink-3); font-size: 0.75rem; }
+button.route-point:active { background: var(--paper-3); }
+@media (hover: hover) { button.route-point:hover { background: var(--paper-3); } }
+button.route-point:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Clavier ouvert sur « D'où pars-tu ? » : la consigne cède la place, sinon l'en-tête (titre, consigne, champ) prend
+   presque toute la fiche et il ne reste aucune ligne de résultat sous le champ de recherche */
+@media (max-width: 719px) and (max-height: 640px) {
+    .sheet.sheet-mid[data-screen="origin"] .origin-hint { display: none; }
+    .sheet.sheet-mid[data-screen="origin"] { height: min(calc(var(--vvh) * 0.6), 15rem, var(--sheet-max)); }
+}
+@media (max-width: 719px) {
+    html[data-compact] .sheet.sheet-mid[data-screen="origin"] { height: min(calc(var(--vvh) * 0.7), 15rem, var(--sheet-max)); }
+}
+
+/* Le clavier se superpose à la fiche (elle ne rétrécit plus) : les listes gardent de la place en bas pour pouvoir
+   défiler au-dessus de lui ; --kb vaut 0 quand le clavier est fermé (voir viewport.js) */
+.screen-home .screen-scroll,
+.screen-origin .screen-scroll { padding-bottom: calc(0.5rem + var(--kb, 0px)); }

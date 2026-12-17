@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com; font-src https://cdnjs.cloudflare.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://unpkg.com; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content">
 
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -277,11 +277,11 @@
                             <h2 tabindex="-1" id="preview-title">Aperçu du trajet</h2>
                         </div>
                         <div class="route-line">
-                            <div class="route-point"><i class="fa-regular fa-circle" aria-hidden="true"></i><span id="preview-from">—</span></div>
+                            <button type="button" class="route-point" id="point-from"><i class="fa-regular fa-circle" aria-hidden="true"></i><span id="preview-from">—</span><i class="fa-solid fa-chevron-right route-go" aria-hidden="true"></i></button>
                             <div class="route-sep" aria-hidden="true"></div>
-                            <div class="route-point"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span id="preview-to">—</span></div>
+                            <button type="button" class="route-point" id="point-to"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span id="preview-to">—</span><i class="fa-solid fa-chevron-right route-go" aria-hidden="true"></i></button>
                             <div class="route-sep" aria-hidden="true" id="preview-final-sep" hidden></div>
-                            <div class="route-point" id="preview-final-row" hidden><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i><span><span class="route-then">Puis </span><span id="preview-final">—</span></span></div>
+                            <button type="button" class="route-point" id="preview-final-row" hidden><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i><span><span class="route-then">Puis </span><span id="preview-final">—</span></span><i class="fa-solid fa-chevron-right route-go" aria-hidden="true"></i></button>
                         </div>
                         <p class="preview-time" id="preview-time" hidden><i class="fa-regular fa-clock" aria-hidden="true"></i> <strong id="preview-time-text"></strong></p>
                         <!-- Dans l'en-tête, donc toujours visible : dans la zone défilante, le pied fixe le recouvrait sur les petits écrans -->
@@ -489,6 +489,5 @@
 
     <script src="js/pwa.js" defer></script>
     <script type="module" src="js/main.js"></script>
-    <script type="module" src="../tests-utilisateurs/js/bootstrap.js"></script>
 </body>
 </html>

@@ -123,3 +123,28 @@ Question posée : les pavillons autres que le Principal ont-ils la bonne échell
 - **Résultat :** le dessin de chaque plan (Principal, Alphonse-Desjardins, Sciences Santé) épouse le contour OSM de son bâtiment : le calibrage est cohérent. Les bâtiments paraissent à des échelles différentes parce qu'ils le sont vraiment (contours OSM : 8 489 m2 pour le Principal, 1 557 m2 pour Alphonse-Desjardins, 945 m2 pour Sciences Santé).
 - Le rapport page / bâtiment varie (2,08 ; 2,33 ; 2,57) à cause des marges des pages SVG, ce qui est sans effet sur l'échelle du dessin.
 - L'affichage de contrôle ne marche qu'en développement : `graph/sources` n'est pas déployé.
+
+## Quinzième passe (écran d'arrivée)
+
+- **Tracé complet en vert :** à l'arrivée, le trajet reste affiché en entier, en vert (style « parcouru »), sur le niveau d'arrivée, et la carte est cadrée dessus (`drawRoute({ finished: true })` dans `communaute/js/routeLayer.js`, `redraw` et `openArrived` dans `main.js`). Sans trajet connu (reprise de session), on garde la vue d'ensemble du campus.
+- **Pastille verte coupée :** la fiche d'arrivée faisait 10,75 rem, trop peu pour la pastille, le titre, le nom et le bouton. Elle fait maintenant 17,5 rem, ou 22 rem quand le bouton « Continuer vers... » est présent (arrêt suivant).
+- Test e2e à 360 x 640 : tracé entièrement vert, pastille et bouton « Terminer » entièrement visibles.
+
+## Seizième passe (menu d'itinéraire et recherche du départ)
+
+- **Points du trajet cliquables :** dans l'aperçu, chaque ligne (départ, destination ou arrêt, destination finale) est un bouton d'au moins 44 px avec une flèche : départ vers « D'où pars-tu ? », destination vers la recherche, arrêt vers « Changer l'arrêt », destination finale vers la recherche (`point-from`, `point-to`, `preview-final-row` ; branchement dans `renderPreview`, `views/ui.js`).
+- **Recherche du départ avec le clavier ouvert :** sur « D'où pars-tu ? », la fiche à mi-hauteur laissait seulement 50 px sous le champ quand la zone visible est basse. La consigne est masquée à ce moment-là et la fiche monte à 15 rem au plus, pour que le champ et au moins un résultat restent visibles. Test e2e à 390 x 420 (clavier simulé par la hauteur).
+- **Limite :** le vrai clavier de l'iPhone n'a pas pu être essayé ; la simulation réduit la zone visible comme le fait le clavier.
+
+## Dix-septième passe (recherche à l'épreuve de la saisie)
+
+`normalizeText` (`shared/js/places.js`), commune à la recherche, aux liens `?depuis=`/`?vers=` et au départ, passe de NFD à NFKD et ramène à une forme unique : majuscules et minuscules, accents, caractères pleine largeur (« Ｐ３ »), ligatures (« ﬁ »), `ß`, `œ`, `æ`, `ø`, `ł`, tous les tirets (insécable, demi-cadratin, cadratin, moins), apostrophes courbes, espaces insécables et espaces de largeur nulle. Un code se trouve toujours avec ou sans espaces, tirets, points ou soulignés (`P3-3`, `p 3 3`, `P3_3`, `p33`). Quatre tests ajoutés dans `tests/places.test.js` (16 façons de taper P3-3, V2-1450, accents, apostrophes, requêtes vides ou numériques). La recherche de l'admin (`admin/js/views/ui.js`) reste celle de l'équipe, non modifiée.
+
+## Dix-huitième passe (le clavier se superpose à la fiche)
+
+Avant, le clavier réduisait la zone visible, donc la fiche rétrécissait (puis il fallait des règles de hauteur spéciales). Maintenant :
+- `communaute/js/viewport.js` (`computeViewport`, testée dans `tests/viewport.test.js`) publie `--vvh` = hauteur de la fenêtre sans le clavier, `--kb` = hauteur du clavier et l'attribut `data-keyboard`. Un clavier est reconnu quand la zone visible perd plus de 120 px sans zoom au pincement.
+- La fiche de recherche du départ, celle de l'arrivée (accueil, au clic dans le champ) et l'aperçu du trajet s'ouvrent à la grande taille (niveau `full`) ; le clavier passe par-dessus sans la redimensionner. Les listes ont un bas de page de la hauteur du clavier, pour défiler jusqu'au dernier résultat.
+- Le champ de recherche est en haut de la fiche : il reste au-dessus du clavier.
+- Android : `interactive-widget=overlays-content` dans la balise viewport pour que Chrome ne redimensionne plus la mise en page.
+- Vérifié dans Chrome avec un clavier de 336 px simulé (la zone visible rétrécit, pas la fenêtre) : taille de la fiche inchangée, champ au-dessus du clavier. **Pas essayé sur un vrai iPhone ni sur Android.**

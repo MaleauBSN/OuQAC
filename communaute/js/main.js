@@ -40,7 +40,7 @@ import { APP_VERSION } from '../../shared/js/version.js';
 import { mountRoomLabels, refreshRoomLabels } from './roomLabels.js';
 import { buildReport, rankNearest, pathLengthMeters, estimateSeconds, formatDuration, addRecent, filterRecents, isOnCampus } from './extras.js';
 
-const LEVEL_BY_SCREEN = { home: 'peek', place: 'peek', origin: 'mid', preview: 'mid', guide: 'peek', lost: 'mid', arrived: 'peek' };
+const LEVEL_BY_SCREEN = { home: 'peek', place: 'peek', origin: 'full', preview: 'full', guide: 'peek', lost: 'mid', arrived: 'peek' };
 const TAB_FLAG = 'ouqac.tab';
 
 function nodeById(id) {
@@ -612,14 +612,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function redraw() {
         const floor = state.currentFloor;
-        const routeShown = state.activeRoute && ['preview', 'guide', 'lost'].includes(state.screen);
+        const routeShown = state.activeRoute && ['preview', 'guide', 'lost', 'arrived'].includes(state.screen);
         if (routeShown) {
             Layer.clearSelection();
             Layer.drawRoute({
                 route: state.activeRoute,
                 steps: state.groupedSteps,
-                stepIndex: state.screen === 'preview' ? null : state.stepIndex,
+                stepIndex: ['preview', 'arrived'].includes(state.screen) ? null : state.stepIndex,
                 floor,
+                finished: state.screen === 'arrived',
                 arrowDeg: state.screen === 'guide' ? (activeHeading() ?? 0) + getRotation() : 0
             });
             if (state.screen === 'lost') Layer.drawLandmark(lostNode && String(lostNode.userData.floor) === floor ? lostNode : null);
@@ -769,8 +770,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     searchInput.addEventListener('focus', () => {
-        // Niveau moyen : la fiche ne monte plus jusqu'en haut d'un coup (le clavier réduit déjà la zone visible)
-        sheet.setLevel('mid');
+        // Fiche à sa grande taille, une fois pour toutes : le clavier se superpose dessus sans la redimensionner
+        sheet.setLevel('full');
         // Niveau ou pavillon ont pu changer depuis le dernier affichage : on recalcule le plus proche
         if (searchInput.value.trim() === '') renderHomeResults('');
     });
@@ -793,7 +794,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const snap = restore ? state.searchSnapshot : { query: '', scrollTop: 0, expanded: false };
         searchInput.value = snap.query;
         renderHomeResults(snap.query);
-        goTo('home', { level: snap.expanded ? 'mid' : 'peek' });
+        goTo('home', { level: snap.expanded ? 'full' : 'peek' });
         requestAnimationFrame(() => requestAnimationFrame(() => { resultsScroll.scrollTop = snap.scrollTop; }));
         syncBuilding();
     }
@@ -908,7 +909,7 @@ document.addEventListener('DOMContentLoaded', () => {
         goTo('origin');
     }
 
-    originInput.addEventListener('focus', () => sheet.setLevel('mid'));
+    originInput.addEventListener('focus', () => sheet.setLevel('full'));
     originInput.addEventListener('input', () => renderOriginResults(originInput.value));
     originClear.addEventListener('click', () => {
         originInput.value = '';
@@ -1177,7 +1178,8 @@ document.addEventListener('DOMContentLoaded', () => {
             next: state.finalNode ? { name: dataOf(state.finalNode).name, onContinue: continueToFinal } : null
         });
         goTo('arrived');
-        frame('campus');
+        // Tout le tracé parcouru (en vert) sur le niveau d'arrivée ; sans trajet connu, vue d'ensemble du campus
+        frame(state.activeRoute ? 'route-floor' : 'campus');
     }
 
     // Arrêt intermédiaire : le trajet vers l'arrêt est un trajet normal ; à l'arrivée on enchaîne
