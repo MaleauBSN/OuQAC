@@ -194,9 +194,9 @@ async function pavilionScenario(chrome, base) {
 async function smallScreenScenario(chrome, base) {
     console.log('\nPetit écran (360x640)');
     await chrome.size(360, 640, true);
-    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-1&vers=P3-3`);
+    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-3040&vers=P3-3070`);
     const run = code => chrome.run(PAGE_TOOLS + code);
-    check('aperçu P2-1 vers P3-3', await run(`return await until(() => screen() === 'preview')`));
+    check('aperçu P2-3040 vers P3-3070', await run(`return await until(() => screen() === 'preview')`));
     check('l\'option « Sans escalier » reçoit bien le toucher (rien ne la recouvre)', await run(`
         const box = document.getElementById('pref-no-stairs').closest('label');
         box.scrollIntoView({ block: 'nearest' }); await wait(300);
@@ -219,13 +219,13 @@ async function linkScenario(chrome, base) {
     console.log('\nLien direct pendant un guidage');
     await chrome.size(390, 844, true);
     const run = code => chrome.run(PAGE_TOOLS + code);
-    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-2&vers=P4-4`);
+    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-3045&vers=P4-3240`);
     await run(`await until(() => screen() === 'preview'); buttonByText(document, 'Démarrer le guidage').click(); await until(() => screen() === 'guide'); document.getElementById('btn-next').click(); await wait(300); document.getElementById('btn-next').click(); await wait(300); return 1`);
-    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-2&vers=P4-4`);
+    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-3045&vers=P4-3240`);
     check('même lien : le trajet reprend', await run(`return await until(() => screen() === 'guide')`));
-    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-1&vers=P4-4`);
+    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-3040&vers=P4-3240`);
     check('autre départ : l\'aperçu s\'ouvre', await run(`return await until(() => screen() === 'preview')`));
-    check('l\'aperçu affiche le nouveau départ', await run(`return document.getElementById('preview-from').textContent.trim() === 'P2-1'`));
+    check('l\'aperçu affiche le nouveau départ', await run(`return document.getElementById('preview-from').textContent.trim() === 'P2-3040'`));
     check('le résumé annonce « Du niveau 2 au niveau 4 »', await run(`return document.getElementById('preview-stats').textContent.includes('Du niveau 2 au niveau 4')`));
 }
 
@@ -234,7 +234,7 @@ async function arrivalScenario(chrome, base) {
     console.log('\nArrivée');
     const run = code => chrome.run(PAGE_TOOLS + code);
     await chrome.size(360, 640, true);
-    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-1&vers=P3-3`);
+    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-3040&vers=P3-3070`);
     await run(`await until(() => screen() === 'preview'); buttonByText(document, 'Démarrer le guidage').click(); await until(() => screen() === 'guide');
         for (let i = 0; i < 20; i++) { const a = document.getElementById('btn-arrived'); if (a && !a.hidden) { a.click(); break; } document.getElementById('btn-next').click(); await wait(400); }
         return await until(() => screen() === 'arrived')`);
@@ -254,22 +254,22 @@ async function routePointsScenario(chrome, base) {
     console.log('\nPoints du trajet et recherche du départ');
     const run = code => chrome.run(PAGE_TOOLS + code);
     await chrome.size(390, 844, true);
-    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-1&vers=P3-3`);
+    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-3040&vers=P3-3070`);
     await run(`return await until(() => screen() === 'preview')`);
     check('toucher le départ ouvre « D\'où pars-tu ? »', await run(`document.getElementById('point-from').click(); return await until(() => screen() === 'origin')`));
-    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-1&vers=P3-3`);
+    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-3040&vers=P3-3070`);
     await run(`return await until(() => screen() === 'preview')`);
     check('toucher la destination ramène à la recherche', await run(`document.getElementById('point-to').click(); return await until(() => screen() === 'home')`));
-    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-1&vers=P3-3`);
+    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-3040&vers=P3-3070`);
     await run(`await until(() => screen() === 'preview'); document.getElementById('btn-add-stop').click(); await until(() => screen() === 'origin');
-        document.getElementById('origin-input').value = 'P3-1'; document.getElementById('origin-input').dispatchEvent(new Event('input', { bubbles: true }));
+        document.getElementById('origin-input').value = 'P3-3020'; document.getElementById('origin-input').dispatchEvent(new Event('input', { bubbles: true }));
         const first = document.querySelector('#origin-results [role=option]'); first.click(); return await until(() => screen() === 'preview' && !document.getElementById('preview-final-row').hidden)`);
     check('avec un arrêt : l\'arrêt et la destination finale se touchent', await run(`
         document.getElementById('point-to').click(); const stop = await until(() => screen() === 'origin');
         return stop`));
     // Clavier de 336 px simulé (la zone visible rétrécit, la fenêtre non) : la fiche garde sa taille, le champ reste au-dessus du clavier
     await chrome.size(390, 844, true);
-    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-1&vers=P3-3`);
+    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-3040&vers=P3-3070`);
     const before = await run(`await until(() => screen() === 'preview'); await wait(500); return Math.round(document.getElementById('sheet').getBoundingClientRect().height)`);
     check('aperçu à la grande taille (ni coupé ni réduit)', before > 844 * 0.8, `${before} px`);
     await run(`document.getElementById('point-from').click(); await until(() => screen() === 'origin'); await wait(600);
@@ -283,7 +283,7 @@ async function routePointsScenario(chrome, base) {
         return document.getElementById('origin-input').getBoundingClientRect().bottom < 508 && getComputedStyle(document.documentElement).getPropertyValue('--kb').trim() === '336px';`));
     // Clavier ouvert simulé : zone visible basse
     await chrome.size(390, 420, true);
-    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-1&vers=P3-3`);
+    await chrome.goto(`${base}/communaute/?nosw=1&depuis=P2-3040&vers=P3-3070`);
     await run(`await until(() => screen() === 'preview'); document.getElementById('point-from').click(); await until(() => screen() === 'origin');
         const o = document.getElementById('origin-input'); o.dispatchEvent(new Event('focus')); o.value = 'P'; o.dispatchEvent(new Event('input', { bubbles: true })); await wait(700); return 1`);
     check('clavier ouvert : le champ de recherche du départ et un résultat restent visibles', await run(`
